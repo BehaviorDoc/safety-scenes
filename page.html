@@ -1,0 +1,865 @@
+<title>Safety Scenes</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#f4f5f7, #15171c);
+  --surface: light-dark(#ffffff, #1f232b);
+  --surface-2: light-dark(#eef0f4, #2a2f39);
+  --ink: light-dark(#1f2430, #eef0f4);
+  --muted: light-dark(#5b6475, #a3abba);
+  --line: light-dark(#d8dce3, #3a404c);
+  --accent: light-dark(#1f6feb, #6ea8ff);
+  --little: #237a3b; --uhoh: #f4b400; --big: #c62828;
+  --good: light-dark(#237a3b, #5fd28a); --bad: light-dark(#c62828, #ff7b7b); --warn: light-dark(#8a6100, #f4c84a);
+  --radius: 18px;
+  --gut: max(5vw, 16px);
+}
+:root[data-theme="light"]{color-scheme: light}
+:root[data-theme="dark"]{color-scheme: dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif;font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+.wrap{padding:12px max(var(--gut), env(safe-area-inset-right,0px)) 40px max(var(--gut), env(safe-area-inset-left,0px));max-width:1280px;margin:0 auto}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 0 14px}
+header h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+.tabs{display:flex;background:var(--surface-2);border-radius:999px;padding:4px;margin-left:auto}
+.tabs button{border:0;background:none;padding:8px 18px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px #0002}
+.banner{background:light-dark(#fff4d6,#3a3014);color:var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+.hint{color:var(--muted);font-size:14px}
+input[type=text],select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:48px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.modecards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.modecards{grid-template-columns:1fr}}
+.modecard{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 16px;cursor:pointer}
+.modecard b{display:block;font-size:17px;margin-bottom:2px}
+.modecard span{color:var(--muted);font-size:14px}
+.modecard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;cursor:pointer;font-weight:600;background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.stack>*+*{margin-top:18px}
+/* session */
+.sbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pill{background:var(--surface-2);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted)}
+.prompt{font-size:clamp(22px,3vw,30px);font-weight:600;text-align:center;margin:4px 0 10px;min-height:1.3em}
+.stagewrap{display:flex;justify-content:center}
+.stage{position:relative;width:min(100%, calc((100svh - 330px) * 1.5));min-width:min(100%,420px);aspect-ratio:3/2;border-radius:20px;overflow:hidden;border:3px solid var(--ink);background:#fff;touch-action:manipulation}
+.stage svg{display:block;width:100%;height:100%}
+.stage .ov{position:absolute;inset:0;pointer-events:none}
+.stage.tappable{cursor:pointer}
+.ring{fill:none;stroke-width:12;stroke-dasharray:28 18}
+.ring.good{stroke:#1fa35a}.ring.model{stroke:#f4b400;animation:pulse 1.1s ease-in-out infinite}.ring.miss{stroke:#c62828}
+@keyframes pulse{50%{stroke-width:20}}
+@media (prefers-reduced-motion:reduce){.ring.model{animation:none}}
+.answers{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.sizebtn{flex:1 1 0;max-width:280px;min-width:150px;min-height:96px;border-radius:20px;border:4px solid transparent;font-size:26px;font-weight:700;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px}
+.sizebtn.little{background:var(--little)}.sizebtn.uhoh{background:var(--uhoh);color:#1f2430}.sizebtn.big{background:var(--big)}
+.choice{flex:1 1 0;max-width:260px;min-width:150px;border-radius:20px;border:3px solid var(--line);background:#fff;color:#1f2430;cursor:pointer;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600;font-size:20px}
+.choice svg{width:110px;height:110px}
+.sizebtn.correct,.choice.correct{outline:6px solid #1fa35a;outline-offset:3px}
+.sizebtn.wrong,.choice.wrong{opacity:.35}
+.sizebtn.dim,.choice.dim{opacity:.35}
+.sizebtn.model,.choice.model{outline:6px solid #f4b400;outline-offset:3px;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.rbt{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rbt .lbl{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.toggle{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.toggle[aria-pressed="true"]{background:var(--uhoh);border-color:var(--uhoh);color:#1f2430}
+/* card back */
+.back{border-radius:20px;overflow:hidden;border:3px solid var(--ink);background:#fff;color:#1f2430}
+.back .band{display:flex;align-items:center;gap:14px;padding:14px 20px;color:#fff}
+.back .band.uhoh{color:#1f2430}
+.back .band b{font-size:clamp(22px,3vw,34px);letter-spacing:.02em}
+.back .band span{margin-left:auto;font-weight:600;font-size:clamp(15px,2vw,22px);text-align:right}
+.back .steps{display:flex;align-items:stretch;gap:6px;padding:16px}
+.back .step{flex:1 1 0;background:#f6f7f9;border:2px solid #d5d9e0;border-radius:16px;padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:700;font-size:clamp(14px,1.9vw,21px);line-height:1.2;position:relative}
+.back .step svg{width:min(100%,130px);aspect-ratio:1}
+.back .num{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:16px}
+.back .arrow{align-self:center;font-size:26px;font-weight:700}
+.bandicon{width:46px;height:46px;flex:none}
+/* card mode */
+.cardmode{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.cardmode{grid-template-columns:1fr}}
+.cardmode .stage{width:100%;min-width:0}
+.scorerow{border-top:1px solid var(--line);padding:12px 0}
+.scorerow:first-child{border-top:0;padding-top:0}
+.scorerow .q{font-weight:600}
+.scorerow .sd{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.score{display:flex;gap:8px}
+.score button{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:22px;font-weight:700;cursor:pointer}
+.score button[data-v="+"][aria-pressed="true"]{background:#1fa35a;border-color:#1fa35a;color:#fff}
+.score button[data-v="P"][aria-pressed="true"]{background:var(--uhoh);border-color:var(--uhoh);color:#1f2430}
+.score button[data-v="-"][aria-pressed="true"]{background:var(--big);border-color:var(--big);color:#fff}
+.ptype{display:none;margin-top:8px}
+.ptype.on{display:flex}
+.ptype button{font-size:13px;padding:6px 10px;min-height:36px}
+/* cards tab */
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+.thumb{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.thumb .img{aspect-ratio:3/2;background:#fff;border-bottom:1px solid var(--line)}
+.thumb .img svg{width:100%;height:100%;display:block}
+.thumb .t{padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:500;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dot.little{background:var(--little)}.dot.uhoh{background:var(--uhoh)}.dot.big{background:var(--big)}
+dialog{border:0;border-radius:22px;padding:0;max-width:min(1100px,96vw);width:100%;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.dlg{padding:16px}
+/* data */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.mastery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mcard{background:var(--surface-2);border-radius:14px;padding:14px}
+.mcard b{display:block}
+.mstat{font-size:22px;font-weight:700;margin:4px 0}
+.mstat.yes{color:var(--good)}
+.chips5{display:flex;gap:6px;margin-top:6px}
+.chips5 span{flex:1;text-align:center;border-radius:8px;padding:4px 0;font-size:13px;font-weight:600;background:var(--surface);color:var(--muted)}
+.chips5 span.hi{background:color-mix(in srgb,#1fa35a 22%,var(--surface));color:var(--good)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.big-n{font-size:34px;font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.hidden{display:none!important}
+h2{font-size:19px;margin:0 0 10px}
+.fb{font-size:22px;font-weight:700;text-align:center;min-height:1.4em}
+.fb.good{color:var(--good)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Safety Scenes</h1>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="run" aria-selected="true">Run</button>
+      <button role="tab" data-tab="cards" aria-selected="false">Cards</button>
+      <button role="tab" data-tab="data" aria-selected="false">Data</button>
+    </nav>
+  </header>
+  <div id="dbBanner" class="banner hidden">Data isn't saving in this view. Sessions still run, but nothing is kept.</div>
+
+  <!-- RUN: setup -->
+  <section id="tab-run">
+    <div id="setup" class="panel stack">
+      <div>
+        <label class="f">How do you want to run it?</label>
+        <div class="modecards">
+          <button class="modecard" data-mode="learner" aria-pressed="true"><b>Learner taps</b><span>The learner taps the problem, picks the size and picks what to do. The tool scores each step and you mark prompts.</span></button>
+          <button class="modecard" data-mode="card" aria-pressed="false"><b>Card mode</b><span>Works like the paper cards. You show the scene, ask, flip to the steps and tap +, P or – yourself.</span></button>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="f" for="learner">Learner code</label>
+          <input type="text" id="learner" list="codes" autocomplete="off" placeholder="e.g. TUL-014">
+          <datalist id="codes"></datalist>
+          <div class="hint" style="margin-top:6px" id="codeHint">Use the learner's code, not their name. Everyone who can open this page can see the data.</div>
+        </div>
+        <div id="rbtWrap" class="hidden">
+          <label class="f" for="rbtName">Your name</label>
+          <input type="text" id="rbtName" autocomplete="name" placeholder="So the data shows who ran it">
+        </div>
+        <div>
+          <label class="f">Places</label>
+          <div class="seg" id="optSettings">
+            <button data-v="home" aria-pressed="true">Home</button>
+            <button data-v="school" aria-pressed="true">School</button>
+            <button data-v="community" aria-pressed="true">Community</button>
+          </div>
+        </div>
+        <div>
+          <label class="f">Sizes</label>
+          <div class="seg" id="optSizes">
+            <button data-v="2" aria-pressed="false">Little / Big</button>
+            <button data-v="3" aria-pressed="true">Little / Uh-oh / Big</button>
+          </div>
+        </div>
+        <div>
+          <label class="f">Scenes per session</label>
+          <div class="seg" id="optCount">
+            <button data-v="5" aria-pressed="false">5</button>
+            <button data-v="10" aria-pressed="true">10</button>
+            <button data-v="15" aria-pressed="false">15</button>
+            <button data-v="0" aria-pressed="false">All</button>
+          </div>
+        </div>
+        <div>
+          <label class="f">Options</label>
+          <div class="seg">
+            <button class="chip" id="opt911" aria-pressed="true">Teach Call 911</button>
+            <button class="chip" id="optLock" aria-pressed="false">Include lockdown drill</button>
+            <button class="chip" id="optRole" aria-pressed="false">Add role play step</button>
+          </div>
+        </div>
+        <div id="choiceWrap">
+          <label class="f">Answer choices (learner taps)</label>
+          <div class="seg" id="optChoices">
+            <button data-v="2" aria-pressed="false">2</button>
+            <button data-v="3" aria-pressed="true">3</button>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="hint" id="deckInfo"></span><span class="spacer"></span>
+        <button class="btn primary" id="startBtn">Start session</button>
+      </div>
+    </div>
+
+    <!-- RUN: learner mode -->
+    <div id="learnerView" class="hidden">
+      <div class="sbar"><span class="pill" id="lvLearner"></span><span class="pill" id="lvCount"></span><span class="spacer"></span><button class="btn ghost" data-end>End session</button></div>
+      <div class="prompt" id="lvPrompt"></div>
+      <div class="stagewrap"><div class="stage" id="lvStage"></div></div>
+      <div id="lvAnswers" class="answers"></div>
+      <div id="lvBack" class="hidden" style="margin-top:14px"></div>
+      <div class="fb" id="lvFb"></div>
+      <div class="rbt">
+        <span class="lbl">RBT</span>
+        <button class="toggle" id="promptBtn" aria-pressed="false">Prompted this step</button>
+        <select id="ptypeSel" style="width:auto;min-height:44px" aria-label="Prompt type">
+          <option value="">Prompt type</option><option>Gestural</option><option>Verbal</option><option>Model</option><option>Partial physical</option><option>Full physical</option>
+        </select>
+        <span class="spacer"></span>
+        <div id="roleScore" class="score hidden" style="min-width:260px"></div>
+        <button class="btn ghost" id="skipStep">Skip step</button>
+        <button class="btn" id="nextBtn">Next scene</button>
+      </div>
+    </div>
+
+    <!-- RUN: card mode -->
+    <div id="cardView" class="hidden">
+      <div class="sbar"><span class="pill" id="cvLearner"></span><span class="pill" id="cvCount"></span><span class="spacer"></span><button class="btn ghost" data-end>End session</button></div>
+      <div class="cardmode">
+        <div>
+          <div class="stage" id="cvStage"></div>
+          <div id="cvBack" class="hidden"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="flipBtn">Flip card</button>
+            <button class="btn ghost" id="hzBtn" aria-pressed="false">Show the problem</button>
+          </div>
+        </div>
+        <div class="panel" id="cvScores"></div>
+      </div>
+    </div>
+
+    <!-- RUN: done -->
+    <div id="doneView" class="hidden panel">
+      <h2>Session done</h2>
+      <div id="doneSummary"></div>
+      <div class="hint" id="doneSaved"></div>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="againBtn">New session</button><button class="btn ghost" id="toDataBtn">See data</button></div>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="tab-cards" class="hidden">
+    <div class="row">
+      <div class="seg" id="cfSetting">
+        <button data-v="all" aria-pressed="true">All places</button><button data-v="home" aria-pressed="false">Home</button><button data-v="school" aria-pressed="false">School</button><button data-v="community" aria-pressed="false">Community</button>
+      </div>
+      <div class="seg" id="cfSize">
+        <button data-v="all" aria-pressed="true">All sizes</button><button data-v="little" aria-pressed="false">Little deal</button><button data-v="uhoh" aria-pressed="false">Uh-oh</button><button data-v="big" aria-pressed="false">Big deal</button>
+      </div>
+    </div>
+    <div class="deck" id="deck"></div>
+  </section>
+
+  <!-- DATA -->
+  <section id="tab-data" class="hidden">
+    <div class="panel">
+      <div class="row"><label class="f" for="dataLearner" style="margin:0">Learner</label><select id="dataLearner" style="max-width:280px"></select><span class="spacer"></span><span class="hint">Mastery: 80% or more on 5 sessions in a row, at least 2 scenes each.</span></div>
+      <div class="row hidden" id="exportRow" style="margin-top:14px">
+        <button class="btn" id="exportCsv">Export data (CSV)</button>
+        <button class="btn ghost hidden" id="exportBackup">Save backup</button>
+        <button class="btn ghost hidden" id="importBackup">Load backup</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+        <span class="hint" id="exportMsg"></span>
+      </div>
+    </div>
+    <div id="dataBody" style="margin-top:16px"></div>
+  </section>
+</div>
+
+<dialog id="viewer"><div class="dlg">
+  <div class="row" style="margin-bottom:10px"><b id="vTitle"></b><span class="spacer"></span><button class="btn ghost" id="vHz" aria-pressed="false">Show the problem</button><button class="btn" id="vFlip">Flip</button><button class="btn ghost" id="vClose">Close</button></div>
+  <div id="vFront" class="stage" style="width:100%"></div>
+  <div id="vBack" class="hidden"></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="vPrev">Previous</button><span class="spacer"></span><button class="btn ghost" id="vNext">Next</button></div>
+</div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const SIZE = {
+  little:{label:"Little deal", color:"#237a3b", icon:'<svg viewBox="-50 -50 100 100" class="bandicon"><circle r="46" fill="#fff" stroke="#1f2430" stroke-width="6"/><path d="M -20 2 L -6 16 L 22 -14" fill="none" stroke="#237a3b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  uhoh:{label:"Uh-oh", color:"#f4b400", icon:'<svg viewBox="-50 -50 100 100" class="bandicon"><circle r="46" fill="#fff" stroke="#1f2430" stroke-width="6"/><rect x="-6" y="-28" width="12" height="34" rx="5" fill="#1f2430"/><circle cy="20" r="7" fill="#1f2430"/></svg>'},
+  big:{label:"Big deal", color:"#c62828", icon:'<svg viewBox="-50 -50 100 100" class="bandicon"><circle r="46" fill="#fff" stroke="#1f2430" stroke-width="6"/><path d="M 0 -30 L 30 24 L -30 24 Z" fill="#c62828" stroke="#c62828" stroke-width="8" stroke-linejoin="round"/><rect x="-4" y="-12" width="8" height="20" rx="3" fill="#fff"/><circle cy="16" r="4.5" fill="#fff"/></svg>'}
+};
+const PLACE = {home:"Home", school:"School", community:"Community"};
+const DISTRACT = {little:["call911","getaway","follow"], uhoh:["keepplaying","call911","try"], big:["keepplaying","try","ask"]};
+const SKILLS = [["spot","Spot the problem"],["size","Size it"],["do","What to do"],["role","Role play"]];
+let DATA = null, db = null, user = null, me = {id:null, name:""};
+let allSessions = [];
+
+/* ---------- small helpers ---------- */
+function el(tag, attrs={}, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)){
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function svgFrom(str){ const t = document.createElement("template"); t.innerHTML = str.trim(); return t.content.firstChild; }
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pct(c,n){ return n ? Math.round(100*c/n) : null; }
+function fmtPct(v){ return v==null ? "–" : v + "%"; }
+function sceneById(id){ return DATA.scenes.find(s => s.id === id); }
+function segValue(id){ return $$(`#${id} button`).filter(b => b.getAttribute("aria-pressed")==="true").map(b => b.dataset.v); }
+function setupSeg(id, multi, onchange){
+  $$(`#${id} button`).forEach(b => b.addEventListener("click", () => {
+    if (multi){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true" ? "false" : "true");
+      if (!segValue(id).length) b.setAttribute("aria-pressed","true"); }
+    else $$(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", x===b ? "true" : "false"));
+    onchange && onchange();
+  }));
+}
+function toggleBtn(b, onchange){ b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"); onchange && onchange(); }); }
+const on = b => b.getAttribute("aria-pressed") === "true";
+
+/* ---------- scene drawing ---------- */
+function mountScene(stage, scene){
+  stage.replaceChildren(svgFrom(scene.svg));
+  const ov = svgFrom('<svg class="ov" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg"></svg>');
+  stage.append(ov);
+  return ov;
+}
+function ring(ov, scene, kind){
+  ov.replaceChildren();
+  if (!kind) return;
+  const h = scene.hazard;
+  const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",h.cx); c.setAttribute("cy",h.cy); c.setAttribute("r",h.r); c.setAttribute("class","ring "+kind);
+  ov.append(c);
+}
+function backCard(scene){
+  const sz = SIZE[scene.size];
+  const band = el("div",{class:"band "+scene.size, style:`background:${sz.color}`});
+  band.append(svgFrom(sz.icon), el("b",{text:sz.label.toUpperCase()}), el("span",{text:scene.title}));
+  const steps = el("div",{class:"steps"});
+  scene.steps.forEach((st,i) => {
+    if (i) steps.append(el("div",{class:"arrow", style:`color:${sz.color}`, text:"›"}));
+    const s = el("div",{class:"step"});
+    s.append(el("div",{class:"num", style:`background:${sz.color};color:${scene.size==="uhoh"?"#1f2430":"#fff"}`, text:String(i+1)}), svgFrom(DATA.icons[st.icon]), el("div",{text:st.label}));
+    steps.append(s);
+  });
+  return el("div",{class:"back"}, band, steps);
+}
+
+/* ---------- tabs ---------- */
+function showTab(name){
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab===name ? "true":"false"));
+  ["run","cards","data"].forEach(t => $("#tab-"+t).classList.toggle("hidden", t!==name));
+  if (name === "data") renderData();
+}
+$$(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+/* ---------- setup ---------- */
+let mode = "learner";
+$$(".modecard").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.mode; $$(".modecard").forEach(x => x.setAttribute("aria-pressed", x===b?"true":"false"));
+  $("#choiceWrap").classList.toggle("hidden", mode==="card"); updateDeckInfo();
+}));
+setupSeg("optSettings", true, updateDeckInfo); setupSeg("optSizes", false, updateDeckInfo);
+setupSeg("optCount", false, updateDeckInfo); setupSeg("optChoices", false);
+toggleBtn($("#opt911")); toggleBtn($("#optLock"), updateDeckInfo); toggleBtn($("#optRole"));
+try { const saved = JSON.parse(localStorage.getItem("ss-setup")||"null"); if (saved && saved.learner) $("#learner").value = saved.learner; if (saved && saved.rbt) $("#rbtName").value = saved.rbt; } catch(e){}
+
+function settings(){
+  return { places: segValue("optSettings"), sizes: +segValue("optSizes")[0], count: +segValue("optCount")[0],
+    call911: on($("#opt911")), lockdown: on($("#optLock")), role: on($("#optRole")), choices: +segValue("optChoices")[0] };
+}
+function pool(st){
+  return DATA.scenes.filter(s => st.places.includes(s.setting) && (st.sizes===3 || s.size!=="uhoh") && (st.lockdown || s.id!=="s12"));
+}
+function updateDeckInfo(){
+  if (!DATA) return;
+  const st = settings(), p = pool(st);
+  const n = st.count ? Math.min(st.count, p.length) : p.length;
+  $("#deckInfo").textContent = `${n} scene${n===1?"":"s"} from ${p.length} available`;
+}
+
+/* ---------- session state + saving ---------- */
+let S = null; // current session
+let writing = false, dirty = false;
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+async function save(){
+  if (!db || !S || !S.record.trials.length) return;
+  if (writing){ dirty = true; return; }
+  writing = true;
+  try {
+    S.record.updatedAt = new Date().toISOString();
+    await db.collection("sessions").doc(S.id).set(JSON.parse(JSON.stringify(S.record)));
+    S.saved = true; S.saveError = null; savedNote();
+  } catch(e){
+    S.saveError = (e && e.code) || "error"; savedNote();
+    if (e && e.code === "unavailable"){ await new Promise(r => setTimeout(r, 800 + Math.random()*800)); dirty = true; }
+  } finally {
+    writing = false;
+    if (dirty){ dirty = false; save(); }
+  }
+}
+
+function savedNote(){
+  if (!S || $("#doneView").classList.contains("hidden")) return;
+  const n = $("#doneSaved");
+  if (!S.record.trials.length) n.textContent = "";
+  else if (!db) n.textContent = "Not saved: data isn't saving in this view.";
+  else if (S.saveError === "not_granted" || S.saveError === "permission-denied") n.textContent = "Not saved: you can view this page but not save to it. Ask the owner for Contributor access.";
+  else if (S.saveError === "quota") n.textContent = "Not saved: this device is out of space for saved sessions. Export the data, then clear old sessions.";
+  else if (S.saveError) n.textContent = "Not saved yet. Keep this page open and try ending the session again.";
+  else n.textContent = storeMode === "device" ? "Saved on this device. Export from the Data tab to keep a copy." : "Saved to this learner's record.";
+}
+$("#startBtn").addEventListener("click", start);
+function start(){
+  const code = $("#learner").value.trim().toUpperCase();
+  if (!code){ $("#learner").focus(); $("#learner").placeholder = "Enter a learner code first"; return; }
+  const rbt = $("#rbtName").value.trim();
+  try { localStorage.setItem("ss-setup", JSON.stringify({learner: code, rbt})); } catch(e){}
+  const st = settings(), p = shuffle(pool(st));
+  const deck = st.count ? Array.from({length: Math.min(st.count, p.length)}, (_,i) => p[i]) : p;
+  S = { id: newId(), i: 0, deck, st, saved:false,
+    record: { learner: code, mode, startedAt: new Date().toISOString(), rbtId: me.id, rbtName: me.name || rbt,
+      settings: st, trials: [] } };
+  $("#setup").classList.add("hidden");
+  if (mode === "learner"){ $("#learnerView").classList.remove("hidden"); $("#lvLearner").textContent = code; lvTrial(); }
+  else { $("#cardView").classList.remove("hidden"); $("#cvLearner").textContent = code; cvTrial(); }
+}
+$$("[data-end]").forEach(b => b.addEventListener("click", endSession));
+function endSession(){
+  if (!S) return;
+  if (mode==="card") cvCommit();
+  save();
+  $("#learnerView").classList.add("hidden"); $("#cardView").classList.add("hidden");
+  const sum = summarize([S.record]);
+  const box = el("div",{class:"summary"});
+  for (const [k,label] of SKILLS){ if (!sum[k].n) continue;
+    box.append(el("div",{class:"mcard"}, el("b",{text:label}), el("div",{class:"big-n", text: fmtPct(pct(sum[k].c, sum[k].n))}), el("div",{class:"hint", text:`${sum[k].c} of ${sum[k].n} on their own`}))); }
+  $("#doneSummary").replaceChildren(S.record.trials.length ? box : el("p",{class:"hint", text:"No scenes were scored, so nothing was saved."}));
+  $("#doneView").classList.remove("hidden");
+  savedNote();
+}
+$("#againBtn").addEventListener("click", () => { S = null; $("#doneView").classList.add("hidden"); $("#setup").classList.remove("hidden"); });
+$("#toDataBtn").addEventListener("click", () => { const code = S && S.record.learner; S = null; $("#doneView").classList.add("hidden"); $("#setup").classList.remove("hidden"); showTab("data"); if (code){ $("#dataLearner").value = code; renderData(); } });
+
+function answerFor(scene, st){ return (!st.call911 && scene.answerNo911) ? scene.answerNo911 : scene.answer; }
+function acceptFor(scene, st){ return (!st.call911 && scene.answerNo911) ? [scene.answerNo911] : scene.accept; }
+
+/* ---------- learner mode ---------- */
+let L = null;
+function lvTrial(){
+  if (S.i >= S.deck.length) return endSession();
+  const scene = S.deck[S.i];
+  L = { scene, phase:"spot", trial:{ scene: scene.id, size: scene.size, spot:null, size_:null, do:null, role:null }, scored:false, locked:false };
+  $("#lvCount").textContent = `Scene ${S.i+1} of ${S.deck.length}`;
+  L.ov = mountScene($("#lvStage"), scene);
+  $("#lvBack").classList.add("hidden"); $("#lvAnswers").replaceChildren(); $("#lvFb").textContent = "";
+  $("#nextBtn").classList.add("hidden"); $("#skipStep").classList.remove("hidden"); $("#roleScore").classList.add("hidden");
+  setPhase("spot");
+}
+function resetPrompt(){ $("#promptBtn").setAttribute("aria-pressed","false"); $("#ptypeSel").value = ""; }
+toggleBtn($("#promptBtn"));
+function setPhase(ph){
+  L.phase = ph; L.scored = false; L.locked = false; resetPrompt(); $("#lvFb").textContent = ""; $("#lvFb").className = "fb";
+  const stage = $("#lvStage");
+  stage.classList.toggle("tappable", ph==="spot");
+  if (ph === "spot"){ $("#lvPrompt").textContent = "Find the problem."; ring(L.ov, L.scene, null); }
+  if (ph === "size"){ $("#lvPrompt").textContent = "How big is it?"; renderSizes(); }
+  if (ph === "do"){ $("#lvPrompt").textContent = "What do you do?"; renderChoices(); }
+  if (ph === "role"){
+    $("#lvPrompt").textContent = "Show me what you do.";
+    $("#lvAnswers").replaceChildren(); $("#lvBack").replaceChildren(backCard(L.scene)); $("#lvBack").classList.remove("hidden");
+    renderRoleScore();
+  }
+  if (ph === "done"){
+    stage.classList.remove("tappable");
+    $("#lvPrompt").textContent = "Nice work!"; $("#skipStep").classList.add("hidden"); $("#roleScore").classList.add("hidden");
+    $("#lvAnswers").replaceChildren();
+    if (!S.st.role){ $("#lvBack").replaceChildren(backCard(L.scene)); $("#lvBack").classList.remove("hidden"); }
+    $("#nextBtn").classList.remove("hidden");
+    S.record.trials.push(L.trial); save();
+  }
+}
+function record(key, correct){
+  if (L.scored) return;
+  L.scored = true;
+  const prompted = on($("#promptBtn"));
+  L.trial[key] = { s: correct ? (prompted ? "P" : "+") : "-", p: prompted ? ($("#ptypeSel").value || "Prompt") : null };
+}
+function advance(){
+  const order = ["spot","size","do"].concat(S.st.role ? ["role"] : []).concat(["done"]);
+  setPhase(order[order.indexOf(L.phase)+1]);
+}
+function feedback(good){
+  $("#lvFb").textContent = good ? "Yes!" : "Let's look again.";
+  $("#lvFb").className = "fb" + (good ? " good" : "");
+}
+$("#lvStage").addEventListener("click", ev => {
+  if (!L || L.phase !== "spot" || L.locked) return;
+  const svg = $("#lvStage svg"), r = svg.getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width * 1200, y = (ev.clientY - r.top) / r.height * 800;
+  const h = L.scene.hazard, hit = Math.hypot(x-h.cx, y-h.cy) <= h.r * 1.12;
+  record("spot", hit);
+  if (hit){ L.locked = true; ring(L.ov, L.scene, "good"); feedback(true); setTimeout(advance, 900); }
+  else { ring(L.ov, L.scene, "model"); feedback(false); $("#lvPrompt").textContent = "Tap the problem."; }
+});
+function renderSizes(){
+  const keys = S.st.sizes === 3 ? ["little","uhoh","big"] : ["little","big"];
+  const box = $("#lvAnswers"); box.replaceChildren();
+  keys.forEach(k => {
+    const b = el("button",{class:"sizebtn "+k});
+    b.append(svgFrom(SIZE[k].icon), el("span",{text:SIZE[k].label}));
+    b.addEventListener("click", () => pick(b, k === L.scene.size, "size_", box));
+    b.dataset.ok = k === L.scene.size ? "1" : "";
+    box.append(b);
+  });
+}
+function renderChoices(){
+  const st = S.st, ans = answerFor(L.scene, st), acc = acceptFor(L.scene, st);
+  const ds = DISTRACT[L.scene.size].filter(k => !acc.includes(k) && (st.call911 || k!=="call911"));
+  const opts = shuffle([ans].concat(ds.slice(0, st.choices - 1)));
+  const box = $("#lvAnswers"); box.replaceChildren();
+  opts.forEach(k => {
+    const b = el("button",{class:"choice"});
+    b.append(svgFrom(DATA.icons[k]), el("span",{text:DATA.choices[k]}));
+    b.dataset.ok = k === ans ? "1" : "";
+    b.addEventListener("click", () => pick(b, k === ans, "do", box));
+    box.append(b);
+  });
+}
+function pick(btn, correct, key, box){
+  if (L.locked) return;
+  record(key, correct);
+  if (correct){
+    L.locked = true; btn.classList.add("correct");
+    [...box.children].forEach(x => { if (x!==btn) x.classList.add("dim"); });
+    feedback(true); setTimeout(advance, 900);
+  } else {
+    btn.classList.add("wrong"); feedback(false);
+    [...box.children].forEach(x => { if (x.dataset.ok) x.classList.add("model"); });
+  }
+}
+function renderRoleScore(){
+  const box = $("#roleScore"); box.replaceChildren(); box.classList.remove("hidden");
+  [["+","+"],["P","P"],["-","–"]].forEach(([v,t]) => box.append(el("button",{"data-v":v, "aria-label": v==="+"?"Independent":v==="P"?"Prompted":"Incorrect", text:t, onclick: () => {
+    L.trial.role = { s: v, p: v==="P" ? ($("#ptypeSel").value || "Prompt") : null };
+    advance();
+  }})));
+}
+$("#skipStep").addEventListener("click", () => { if (L && L.phase !== "done") advance(); });
+$("#nextBtn").addEventListener("click", () => { S.i++; lvTrial(); });
+
+/* ---------- card mode ---------- */
+let C = null;
+const CARD_ROWS = [
+  ["spot","Spot the problem","“What's wrong here?” Learner points to or names the problem."],
+  ["size_","Size it","“Is that a little deal, uh-oh, or big deal?”"],
+  ["do","What to do","“What do you do?” Learner says or shows the first step."],
+  ["role","Role play","Learner acts out the steps on the back of the card."]
+];
+function cvTrial(){
+  if (S.i >= S.deck.length) return endSession();
+  const scene = S.deck[S.i];
+  C = { scene, trial:{ scene: scene.id, size: scene.size, spot:null, size_:null, do:null, role:null }, flipped:false };
+  $("#cvCount").textContent = `Card ${S.i+1} of ${S.deck.length}`;
+  C.ov = mountScene($("#cvStage"), scene);
+  $("#cvStage").classList.remove("hidden"); $("#cvBack").classList.add("hidden");
+  $("#cvBack").replaceChildren(backCard(scene));
+  $("#flipBtn").textContent = "Flip card"; $("#hzBtn").setAttribute("aria-pressed","false"); $("#hzBtn").classList.remove("hidden");
+  renderCardScores();
+}
+function renderCardScores(){
+  const box = $("#cvScores"); box.replaceChildren();
+  const sz = SIZE[C.scene.size], st = S.st;
+  const sizeName = st.sizes === 2 && C.scene.size==="uhoh" ? "Big deal" : sz.label;
+  const ansText = DATA.choices[answerFor(C.scene, st)];
+  box.append(el("div",{class:"hint", style:"margin-bottom:10px", text:`${PLACE[C.scene.setting]} · ${C.scene.title} · ${sizeName} · First step: ${ansText}`}));
+  CARD_ROWS.forEach(([key,q,sd]) => {
+    if (key === "role" && !st.role) return;
+    const row = el("div",{class:"scorerow"}, el("div",{class:"q", text:q}), el("div",{class:"sd", text:sd}));
+    const sc = el("div",{class:"score"}), pt = el("div",{class:"seg ptype"});
+    const cur = C.trial[key];
+    [["+","+"],["P","P"],["-","–"]].forEach(([v,t]) => {
+      const b = el("button",{"data-v":v, "aria-pressed": cur && cur.s===v ? "true":"false", "aria-label": v==="+"?"Independent":v==="P"?"Prompted":"Incorrect", text:t});
+      b.addEventListener("click", () => {
+        const now = C.trial[key];
+        C.trial[key] = (now && now.s === v) ? null : { s: v, p: v==="P" ? ((now && now.p) || "Prompt") : null };
+        renderCardScores();
+      });
+      sc.append(b);
+    });
+    if (cur && cur.s === "P"){
+      pt.classList.add("on");
+      ["Gestural","Verbal","Model","Partial physical","Full physical"].forEach(p => pt.append(el("button",{"aria-pressed": cur.p===p?"true":"false", text:p, onclick: () => { C.trial[key].p = p; renderCardScores(); }})));
+    }
+    row.append(sc, pt); box.append(row);
+  });
+  const nav = el("div",{class:"row", style:"margin-top:14px"},
+    el("button",{class:"btn ghost", text:"Skip card", onclick: () => { S.i++; cvTrial(); }}),
+    el("span",{class:"spacer"}),
+    el("button",{class:"btn primary", text: S.i+1 >= S.deck.length ? "Finish" : "Next card", onclick: () => { cvCommit(); S.i++; cvTrial(); }}));
+  box.append(nav);
+}
+function cvCommit(){
+  if (!C || C.committed) return;
+  const t = C.trial;
+  if (t.spot || t.size_ || t.do || t.role){ C.committed = true; S.record.trials.push(t); save(); }
+}
+$("#flipBtn").addEventListener("click", () => {
+  C.flipped = !C.flipped;
+  $("#cvStage").classList.toggle("hidden", C.flipped); $("#cvBack").classList.toggle("hidden", !C.flipped);
+  $("#hzBtn").classList.toggle("hidden", C.flipped);
+  $("#flipBtn").textContent = C.flipped ? "Show the scene" : "Flip card";
+});
+$("#hzBtn").addEventListener("click", () => { const b = $("#hzBtn"); const v = !on(b); b.setAttribute("aria-pressed", v?"true":"false"); ring(C.ov, C.scene, v ? "model" : null); });
+
+/* ---------- cards tab ---------- */
+setupSeg("cfSetting", false, renderDeck); setupSeg("cfSize", false, renderDeck);
+let deckList = [], vIdx = 0, vFlipped = false, vOv = null;
+function renderDeck(){
+  const f1 = segValue("cfSetting")[0], f2 = segValue("cfSize")[0];
+  deckList = DATA.scenes.filter(s => (f1==="all"||s.setting===f1) && (f2==="all"||s.size===f2));
+  const d = $("#deck"); d.replaceChildren();
+  deckList.forEach((s,i) => {
+    const t = el("button",{class:"thumb", "aria-label": s.title});
+    const img = el("div",{class:"img"}); img.append(svgFrom(s.svg));
+    t.append(img, el("div",{class:"t"}, el("span",{class:"dot "+s.size}), el("span",{text:s.title})));
+    t.addEventListener("click", () => openViewer(i));
+    d.append(t);
+  });
+}
+function openViewer(i){ vIdx = i; vFlipped = false; drawViewer(); if (!$("#viewer").open) $("#viewer").showModal(); }
+function drawViewer(){
+  const s = deckList[vIdx];
+  $("#vTitle").textContent = `${s.title} · ${PLACE[s.setting]} · ${SIZE[s.size].label}`;
+  vOv = mountScene($("#vFront"), s);
+  $("#vBack").replaceChildren(backCard(s));
+  $("#vFront").classList.toggle("hidden", vFlipped); $("#vBack").classList.toggle("hidden", !vFlipped);
+  $("#vHz").setAttribute("aria-pressed","false"); $("#vHz").classList.toggle("hidden", vFlipped);
+  $("#vFlip").textContent = vFlipped ? "Show the scene" : "Flip";
+  $("#vPrev").disabled = vIdx===0; $("#vNext").disabled = vIdx===deckList.length-1;
+}
+$("#vFlip").addEventListener("click", () => { vFlipped = !vFlipped; drawViewer(); });
+$("#vHz").addEventListener("click", () => { const b=$("#vHz"), v=!on(b); b.setAttribute("aria-pressed", v?"true":"false"); ring(vOv, deckList[vIdx], v?"model":null); });
+$("#vPrev").addEventListener("click", () => { if (vIdx>0){ vIdx--; vFlipped=false; drawViewer(); } });
+$("#vNext").addEventListener("click", () => { if (vIdx<deckList.length-1){ vIdx++; vFlipped=false; drawViewer(); } });
+$("#vClose").addEventListener("click", () => $("#viewer").close());
+
+/* ---------- data tab ---------- */
+function summarize(sessions){
+  const out = {}; for (const [k] of SKILLS) out[k] = {c:0, n:0};
+  for (const s of sessions) for (const t of (s.trials||[])) for (const [k] of SKILLS){
+    const v = t[k === "size" ? "size_" : k];
+    if (v && v.s){ out[k].n++; if (v.s === "+") out[k].c++; }
+  }
+  return out;
+}
+function learnerCodes(){ return [...new Set(allSessions.map(s => s.learner).filter(Boolean))].sort(); }
+function refreshCodes(){
+  const codes = learnerCodes();
+  $("#codes").replaceChildren(...codes.map(c => el("option",{value:c})));
+  const sel = $("#dataLearner"), cur = sel.value;
+  sel.replaceChildren(...codes.map(c => el("option",{value:c, text:c})));
+  if (codes.includes(cur)) sel.value = cur;
+}
+$("#dataLearner").addEventListener("change", renderData);
+function renderData(){
+  const body = $("#dataBody");
+  if (!db){ body.replaceChildren(el("div",{class:"panel empty", text:"Data isn't available in this view."})); return; }
+  if (dataLoading){ body.replaceChildren(el("div",{class:"panel empty", text:"Loading sessions…"})); return; }
+  const code = $("#dataLearner").value;
+  if (!code){ body.replaceChildren(el("div",{class:"panel empty", text:"No sessions saved yet. Run a session and it will show here."})); return; }
+  const ss = allSessions.filter(s => s.learner === code).sort((a,b) => (a.startedAt||"").localeCompare(b.startedAt||""));
+  // mastery
+  const m = el("div",{class:"mastery"});
+  for (const [k,label] of SKILLS){
+    const per = ss.map(s => summarize([s])[k]).filter(x => x.n >= 2).map(x => pct(x.c,x.n));
+    if (k==="role" && !per.length) continue;
+    const last5 = per.slice(-5);
+    let streak = 0; for (let i = per.length-1; i>=0 && per[i] >= 80; i--) streak++;
+    const mastered = last5.length === 5 && last5.every(v => v >= 80);
+    const chips = el("div",{class:"chips5"});
+    for (let i=0;i<5;i++){ const v = last5[i]; chips.append(el("span",{class: v!=null && v>=80 ? "hi":"", text: v==null ? "·" : v+"%"})); }
+    m.append(el("div",{class:"mcard"}, el("b",{text:label}),
+      el("div",{class:"mstat"+(mastered?" yes":""), text: mastered ? "Mastered" : `${Math.min(streak,5)} of 5 in a row`}),
+      el("div",{class:"hint", text:"Last 5 sessions"}), chips));
+  }
+  // sessions table
+  const tbl = el("table");
+  tbl.append(el("thead",{}, el("tr",{}, ...["Date","Mode","RBT","Scenes","Spot","Size","Do","Role"].map((h,i) => el("th",{class:i>=3?"n":"", text:h})))));
+  const tb = el("tbody");
+  ss.slice().reverse().forEach(s => {
+    const sm = summarize([s]);
+    tb.append(el("tr",{}, el("td",{text: new Date(s.startedAt).toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})}),
+      el("td",{text: s.mode==="card" ? "Card" : "Learner"}), el("td",{text: s.rbtName || "–"}), el("td",{class:"n", text:String((s.trials||[]).length)}),
+      ...["spot","size","do","role"].map(k => el("td",{class:"n", text: fmtPct(pct(sm[k].c, sm[k].n))}))));
+  });
+  tbl.append(tb);
+  // per scene
+  const per = {};
+  ss.forEach(s => (s.trials||[]).forEach(t => { (per[t.scene] = per[t.scene] || []).push(t); }));
+  const rows = Object.entries(per).map(([id, ts]) => { const sm = summarize([{trials: ts}]); return { id, n: ts.length, sm, low: Math.min(...["spot","size","do"].map(k => sm[k].n ? pct(sm[k].c, sm[k].n) : 101)) }; }).sort((a,b) => a.low - b.low);
+  const t2 = el("table");
+  t2.append(el("thead",{}, el("tr",{}, ...["Scene","Size","Times","Spot","Size","Do"].map((h,i) => el("th",{class:i>=2?"n":"", text:h})))));
+  const tb2 = el("tbody");
+  rows.forEach(r => { const sc = sceneById(r.id); if (!sc) return;
+    tb2.append(el("tr",{}, el("td",{text: sc.title}), el("td",{}, el("span",{class:"dot "+sc.size, style:"display:inline-block;margin-right:6px"}), document.createTextNode(SIZE[sc.size].label)),
+      el("td",{class:"n", text:String(r.n)}), ...["spot","size","do"].map(k => el("td",{class:"n", text: fmtPct(pct(r.sm[k].c, r.sm[k].n))})))); });
+  t2.append(tb2);
+  body.replaceChildren(
+    el("div",{class:"panel"}, el("h2",{text:"Mastery"}), m),
+    el("div",{class:"panel", style:"margin-top:16px"}, el("h2",{text:`Sessions (${ss.length})`}), el("div",{class:"tablewrap"}, tbl), el("p",{class:"hint", text:"Percent is scenes done on their own (+) out of scenes scored. Prompted (P) counts as not on their own."})),
+    el("div",{class:"panel", style:"margin-top:16px"}, el("h2",{text:"By scene, weakest first"}), el("div",{class:"tablewrap"}, t2)));
+}
+
+/* ---------- device storage (used when Claude's shared data isn't available) ---------- */
+const LKEY = "ss-sessions";
+function localDb(){
+  let store;
+  try {
+    store = JSON.parse(localStorage.getItem(LKEY) || "{}") || {};
+    localStorage.setItem(LKEY + "-probe", "1"); localStorage.removeItem(LKEY + "-probe");
+  } catch(e){ return null; }
+  const subs = [];
+  const snap = () => ({ docs: Object.entries(store).map(([id, d]) => ({ id, data: () => JSON.parse(JSON.stringify(d)) })) });
+  const emit = () => subs.forEach(f => f(snap()));
+  const q = {
+    orderBy(){ return q; }, limit(){ return q; },
+    onSnapshot(next){ subs.push(next); setTimeout(() => next(snap()), 0); return () => {}; },
+    doc(id){ return { set: async d => {
+      const next = Object.assign({}, store, {[id]: d});
+      try { localStorage.setItem(LKEY, JSON.stringify(next)); }
+      catch(e){ throw { code: "quota", message: "Device storage is full" }; }
+      store = next; emit();
+    } }; }
+  };
+  window.addEventListener("storage", e => { if (e.key === LKEY){ try { store = JSON.parse(e.newValue || "{}") || {}; } catch(_){} emit(); } });
+  return { local: true, collection(){ return q; },
+    all(){ return store; },
+    merge(incoming){
+      const next = Object.assign({}, store);
+      let added = 0;
+      for (const [id, d] of Object.entries(incoming)){
+        if (!d || typeof d !== "object" || !Array.isArray(d.trials) || typeof d.learner !== "string") continue;
+        const cur = next[id];
+        if (!cur || String(d.updatedAt || "") > String(cur.updatedAt || "")){ next[id] = d; added++; }
+      }
+      try { localStorage.setItem(LKEY, JSON.stringify(next)); } catch(e){ throw { code: "quota" }; }
+      store = next; emit(); return added;
+    } };
+}
+
+/* ---------- export ---------- */
+let downloads = null;
+function csvCell(v){ v = v == null ? "" : String(v); if (/^[=@\t\r]|^[+\-]./.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function buildCsv(){
+  const head = ["session_id","date","learner","mode","rbt","scene_id","scene","place","size","spot","spot_prompt","size_answer","size_prompt","what_to_do","what_to_do_prompt","role_play","role_play_prompt"];
+  const rows = [head];
+  allSessions.slice().sort((a,b) => (a.startedAt||"").localeCompare(b.startedAt||"")).forEach(s => (s.trials||[]).forEach(t => {
+    const sc = sceneById(t.scene) || {};
+    const g = k => t[k] ? t[k].s : "", gp = k => t[k] && t[k].p ? t[k].p : "";
+    rows.push([s.id, s.startedAt, s.learner, s.mode, s.rbtName || "", t.scene, sc.title || "", PLACE[sc.setting] || "", SIZE[t.size] ? SIZE[t.size].label : t.size,
+      g("spot"), gp("spot"), g("size_"), gp("size_"), g("do"), gp("do"), g("role"), gp("role")]);
+  }));
+  return rows.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+function stamp(){ const d = new Date(), z = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; }
+async function offerFile(filename, text, type){
+  const msg = $("#exportMsg"); msg.textContent = "";
+  if (downloads){
+    try { await downloads.save({ filename, data: text }); }
+    catch(e){ msg.textContent = e && e.code === "declined" ? "" : "The file couldn't be saved here."; }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = el("a", {href: url, download: filename}); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+$("#exportCsv").addEventListener("click", () => {
+  if (!allSessions.length){ $("#exportMsg").textContent = "No sessions to export yet."; return; }
+  offerFile(`safety-scenes-${stamp()}.csv`, buildCsv(), "text/csv");
+});
+$("#exportBackup").addEventListener("click", () => {
+  if (!db || !db.local) return;
+  offerFile(`safety-scenes-backup-${stamp()}.json`, JSON.stringify({ app: "safety-scenes", version: 1, sessions: db.all() }), "application/json");
+});
+$("#importBackup").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+  if (!f || !db || !db.local) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j || j.app !== "safety-scenes" || typeof j.sessions !== "object") throw 0;
+    const n = db.merge(j.sessions);
+    $("#exportMsg").textContent = n ? `Loaded ${n} session${n===1?"":"s"}.` : "Nothing new in that backup.";
+  } catch(e){ $("#exportMsg").textContent = e && e.code === "quota" ? "This device is out of space." : "That file isn't a Safety Scenes backup."; }
+});
+
+/* ---------- boot ---------- */
+let dataLoading = true, storeMode = "none";
+function useDevice(){
+  db = localDb();
+  if (!db){ storeMode = "none"; $("#dbBanner").textContent = "Data isn't saving in this view. Sessions still run, but nothing is kept."; $("#dbBanner").classList.remove("hidden"); return false; }
+  storeMode = "device";
+  $("#dbBanner").textContent = "Sessions save on this device only. Use Export on the Data tab to keep a copy or move it to another device.";
+  $("#dbBanner").classList.remove("hidden");
+  $("#rbtWrap").classList.remove("hidden");
+  $("#codeHint").textContent = "Use the learner's code, not their name. Anyone using this device can see the saved data.";
+  $("#exportBackup").classList.remove("hidden"); $("#importBackup").classList.remove("hidden");
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(e){}
+  return true;
+}
+function subscribe(){
+  $("#exportRow").classList.toggle("hidden", !(storeMode === "device" || downloads));
+  const timer = setTimeout(() => { dataLoading = false; renderData(); }, 10000);
+  db.collection("sessions").orderBy("startedAt","desc").limit(500).onSnapshot(snap => {
+    clearTimeout(timer); dataLoading = false;
+    allSessions = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+    refreshCodes();
+    if (!$("#tab-data").classList.contains("hidden")) renderData();
+  }, err => { clearTimeout(timer); dataLoading = false; if (err && err.code === "revoked") $("#dbBanner").classList.remove("hidden"); renderData(); });
+}
+(async function boot(){
+  try {
+    const r = await fetch("scenes.json"); DATA = await r.json();
+  } catch(e){ document.querySelector(".wrap").append(el("div",{class:"banner", text:"The scenes didn't load. Reload the page to try again."})); return; }
+  renderDeck(); updateDeckInfo();
+  if (!window.claude || !claude.use){
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+    if (useDevice()) subscribe(); else { dataLoading = false; renderData(); }
+    return;
+  }
+  claude.use("user").then(async u => { user = u; if (!u) return; try { const v = await u.me(); me = { id: v.id, name: v.name || "" }; } catch(e){} });
+  db = await claude.use("db").catch(() => null);
+  if (db){ storeMode = "cloud"; downloads = await claude.use("downloads").catch(() => null); }
+  else if (!useDevice()){ dataLoading = false; renderData(); return; }
+  subscribe();
+})();
+</script>

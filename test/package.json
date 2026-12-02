@@ -1,0 +1,10 @@
+{
+  "name": "safety-scenes-tests",
+  "private": true,
+  "scripts": {
+    "test": "node test.js .. && node standalone.js .."
+  },
+  "dependencies": {
+    "jsdom": "^24.1.3"
+  }
+}
